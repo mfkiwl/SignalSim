@@ -97,6 +97,14 @@ int CScenarioData::GetCurTime(GNSS_TIME& CurGnssTime, UTC_TIME& CurUtcTime)
 	return 0;
 }
 
+int CScenarioData::GetCurAcceleration(double Acc[3])
+{
+	if (Trajectory.GetCurAcceleration(Acc))
+		return 1;
+	else
+		return 0;
+}
+
 int CScenarioData::GetSatelliteParam(GnssSystem system, CSatelliteParam* SatParam[])
 {
 	int i, index;

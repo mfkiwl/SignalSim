@@ -63,6 +63,7 @@ public:
 	int LoadScenarioObject(JsonObject *Object, const char* JsonFilePath = nullptr);
 	int GetCurPosVel(KINEMATIC_INFO& CurPosVel, LLA_POSITION &CurPosLla);
 	int GetCurTime(GNSS_TIME& CurGnssTime, UTC_TIME& CurUtcTime);
+	int GetCurAcceleration(double Acc[3]);
 	int GetSatelliteParam(GnssSystem system, CSatelliteParam* SatParam[]);
 	int StepForward(BOOL bUpdateSatList, BOOL bUpdateSatParam = TRUE, int TimeStepMs = 0);
 };

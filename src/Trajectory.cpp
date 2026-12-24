@@ -100,6 +100,13 @@ KINEMATIC_INFO CTrajectoryConstSpeed::GetPosVel(double RelativeTime)
 	return PosVel;
 }
 
+void CTrajectoryConstSpeed::GetAcceleration(double RelativeTime, double Acc[3])
+{
+	Acc[0] = 0;
+	Acc[1] = 0;
+	Acc[2] = 0;
+}
+
 int CTrajectoryConstAcc::SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2)
 {
 	double time, acc, speed;
@@ -192,6 +199,13 @@ KINEMATIC_INFO CTrajectoryConstAcc::GetPosVel(double RelativeTime)
 	return PosVel;
 }
 
+void CTrajectoryConstAcc::GetAcceleration(double RelativeTime, double Acc[3])
+{
+	Acc[0] = m_ax;
+	Acc[1] = m_ay;
+	Acc[2] = m_az;
+}
+
 int CTrajectoryVerticalAcc::SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2)
 {
 	double time, acc;
@@ -279,6 +293,13 @@ KINEMATIC_INFO CTrajectoryVerticalAcc::GetPosVel(double RelativeTime)
 	PosVel.vz += m_az * RelativeTime;
 
 	return PosVel;
+}
+
+void CTrajectoryVerticalAcc::GetAcceleration(double RelativeTime, double Acc[3])
+{
+	Acc[0] = m_ax;
+	Acc[1] = m_ay;
+	Acc[2] = m_az;
 }
 
 int CTrajectoryJerk::SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2)
@@ -395,6 +416,13 @@ KINEMATIC_INFO CTrajectoryJerk::GetPosVel(double RelativeTime)
 	PosVel.vz += (m_Acc.z + m_Acc.vz / 2 * RelativeTime) * RelativeTime;
 
 	return PosVel;
+}
+
+void CTrajectoryJerk::GetAcceleration(double RelativeTime, double Acc[3])
+{
+	Acc[0] = m_Acc.x + m_Acc.vx * RelativeTime;
+	Acc[1] = m_Acc.y + m_Acc.vy * RelativeTime;
+	Acc[2] = m_Acc.z + m_Acc.vz * RelativeTime;
 }
 
 int CTrajectoryHorizontalCircular::SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2)
@@ -533,6 +561,20 @@ KINEMATIC_INFO CTrajectoryHorizontalCircular::GetPosVel(double RelativeTime)
 	return PosVel;
 }
 
+void CTrajectoryHorizontalCircular::GetAcceleration(double RelativeTime, double Acc[3])
+{
+	LOCAL_SPEED LocalSpeed = m_LocalSpeed;
+	double HorizontalAcc = m_LocalSpeed.speed * m_AngularRate;
+	double ae, an;
+
+	LocalSpeed.course += m_AngularRate * RelativeTime;
+	ae = HorizontalAcc * cos(LocalSpeed.course);
+	an = -HorizontalAcc * sin(LocalSpeed.course);
+	Acc[0] = ae * m_ConvertMatrix.x2e + an * m_ConvertMatrix.x2n;
+	Acc[1] = ae * m_ConvertMatrix.y2e + an * m_ConvertMatrix.y2n;
+	Acc[2] =                            an * m_ConvertMatrix.z2n;
+}
+
 CTrajectory::CTrajectory()
 {
 	m_pTrajectoryList = m_pCurrentTrajectory = (CTrajectorySegment *)NULL;
@@ -654,6 +696,15 @@ BOOL CTrajectory::GetNextPosVelLLA(double TimeStep, LLA_POSITION &Position, LOCA
 	
 	Position = EcefToLla(PosVel);
 	SpeedEcefToLocal(m_pCurrentTrajectory->m_ConvertMatrix, PosVel, Velocity);
+
+	return TRUE;
+}
+
+BOOL CTrajectory::GetCurAcceleration(double Acc[3])
+{
+	if (!m_pCurrentTrajectory)
+		return FALSE;
+	m_pCurrentTrajectory->GetAcceleration(RelativeTime, Acc);
 
 	return TRUE;
 }

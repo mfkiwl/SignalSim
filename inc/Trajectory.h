@@ -38,6 +38,7 @@ public:
 	void InitSegment(CTrajectorySegment *PrevSegment);
 	virtual int SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2) = 0;
 	virtual KINEMATIC_INFO GetPosVel(double RelativeTime) = 0;
+	virtual void GetAcceleration(double RelativeTime, double Acc[3]) = 0;
 
 	KINEMATIC_INFO m_StartPosVel;
 	LOCAL_SPEED m_LocalSpeed;
@@ -52,6 +53,7 @@ class CTrajectoryConstSpeed : public CTrajectorySegment
 public:
 	int SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2);
 	KINEMATIC_INFO GetPosVel(double RelativeTime);
+	void GetAcceleration(double RelativeTime, double Acc[3]);
 };
 
 class CTrajectoryConstAcc : public CTrajectorySegment
@@ -60,6 +62,7 @@ public:
 	double m_ax, m_ay, m_az;
 	int SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2);
 	KINEMATIC_INFO GetPosVel(double RelativeTime);
+	void GetAcceleration(double RelativeTime, double Acc[3]);
 };
 
 class CTrajectoryVerticalAcc : public CTrajectorySegment
@@ -68,6 +71,7 @@ public:
 	double m_ax, m_ay, m_az;
 	int SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2);
 	KINEMATIC_INFO GetPosVel(double RelativeTime);
+	void GetAcceleration(double RelativeTime, double Acc[3]);
 };
 
 class CTrajectoryJerk : public CTrajectorySegment
@@ -76,6 +80,7 @@ public:
 	KINEMATIC_INFO m_Acc;		// initial acceleration in x, y, z and acceleration rate in vx, vy, vz
 	int SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2);
 	KINEMATIC_INFO GetPosVel(double RelativeTime);
+	void GetAcceleration(double RelativeTime, double Acc[3]);
 };
 
 class CTrajectoryHorizontalCircular : public CTrajectorySegment
@@ -84,6 +89,7 @@ public:
 	double m_AngularRate;
 	int SetSegmentParam(CTrajectorySegment *PrevSegment, TrajectoryDataType DataType1, double Data1, TrajectoryDataType DataType2, double Data2);
 	KINEMATIC_INFO GetPosVel(double RelativeTime);
+	void GetAcceleration(double RelativeTime, double Acc[3]);
 };
 
 class CTrajectory
@@ -101,6 +107,7 @@ public:
 	void ResetTrajectoryTime();
 	BOOL GetNextPosVelECEF(double TimeStep, KINEMATIC_INFO &PosVel);
 	BOOL GetNextPosVelLLA(double TimeStep, LLA_POSITION &Position, LOCAL_SPEED &Velocity);
+	BOOL GetCurAcceleration(double Acc[3]);
 	double GetTimeLength();
 	int GetSegmentCount();
 	void SetTrajectoryName(char *Name);

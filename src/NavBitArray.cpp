@@ -13,6 +13,7 @@
 #include "CNav2Bit.h"
 #include "INavBit.h"
 #include "FNavBit.h"
+#include "ECNavBit.h"
 #include "D1D2NavBit.h"
 #include "BCNav1Bit.h"
 #include "BCNav2Bit.h"
@@ -100,7 +101,7 @@ int CNavBitArray::CreateNavBitArray(unsigned int TypeMask)
 		case NAVBIT_TYPE_BCNAV3: NavBitArray[i] = new BCNav3Bit; CreateNumber ++; break;
 		case NAVBIT_TYPE_INAV:   NavBitArray[i] = new INavBit; CreateNumber ++; break;
 		case NAVBIT_TYPE_FNAV:   NavBitArray[i] = new FNavBit; CreateNumber ++; break;
-		case NAVBIT_TYPE_ECNAV:  NavBitArray[i] = (NavBit*)0; break;
+		case NAVBIT_TYPE_ECNAV:  NavBitArray[i] = new ECNavBit; CreateNumber ++; break;
 		case NAVBIT_TYPE_SBAS:   NavBitArray[i] = (NavBit*)0; break;
 		default:                 NavBitArray[i] = (NavBit*)0; break;
 		}
@@ -120,8 +121,8 @@ int CNavBitArray::SetEphemeris(GnssSystem System, unsigned int long long SetEphM
 	case BdsSystem:
 		SetEphemeris(NAVBIT_TYPE_D1D2, SetEphMask, pEphList);
 		SetEphemeris(NAVBIT_TYPE_BCNAV1, SetEphMask, pEphList);
-		SetEphemeris(NAVBIT_TYPE_BCNAV1, SetEphMask, pEphList);
-		SetEphemeris(NAVBIT_TYPE_BCNAV1, SetEphMask, pEphList);
+		SetEphemeris(NAVBIT_TYPE_BCNAV2, SetEphMask, pEphList);
+		SetEphemeris(NAVBIT_TYPE_BCNAV3, SetEphMask, pEphList);
 		break;
 	case GalileoSystem:
 		SetEphemeris(NAVBIT_TYPE_INAV, SetEphMask, pEphList);

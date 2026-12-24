@@ -7,6 +7,7 @@
 //----------------------------------------------------------------------
 #include <math.h>
 #include <ctype.h>
+#include <string.h>
 
 #include "ConstVal.h"
 #include "NavData.h"
